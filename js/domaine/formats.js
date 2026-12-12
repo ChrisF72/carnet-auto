@@ -56,6 +56,14 @@ export function lireNombre(texte) {
   return Number(t);
 }
 
+/** Ajoute une suggestion au texte deja saisi (« Vidange + filtre à huile ») au lieu de le remplacer. */
+export function ajouterSuggestion(texte, s) {
+  const t = String(texte ?? '').trim().replace(/\+$/, '').trim();
+  if (!t) return s;
+  if (t.toLowerCase().includes(s.toLowerCase())) return t;
+  return `${t} + ${s.charAt(0).toLowerCase()}${s.slice(1)}`;
+}
+
 export function lireEntier(texte) {
   const t = nettoyer(texte);
   if (!/^-?\d+$/.test(t)) return null;

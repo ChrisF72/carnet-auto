@@ -91,12 +91,14 @@ export function calculer(d, aujourdhui) {
     || (a.echeance ?? Infinity) - (b.echeance ?? Infinity));
 }
 
-/** Derniere vidange connue (intervention dont le titre ou le commentaire contient « vidange »). */
+const VIDANGE = /vidange|r[ée]vision/i;
+
+/** Derniere vidange connue : titre ou commentaire contenant « vidange » ou « révision » (une révision comprend la vidange). */
 export function vidange(d, aujourdhui) {
   const v = d.vehicule;
   if (v.intervalleVidangeKm <= 0 && v.intervalleVidangeMois <= 0) return null;
   const derniere = d.interventions
-    .filter((i) => /vidange/i.test(i.titre) || /vidange/i.test(i.commentaires))
+    .filter((i) => VIDANGE.test(i.titre) || VIDANGE.test(i.commentaires))
     .reduce((m, i) => (m == null || i.date > m.date ? i : m), null);
   if (!derniere) return null;
   const prochaineDate = v.intervalleVidangeMois > 0 ? ajouterMois(derniere.date, v.intervalleVidangeMois) : null;

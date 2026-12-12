@@ -1,6 +1,7 @@
 // Briques d'interface (port de ui/Composants.kt). Chaque fonction rend du HTML ; les textes
 // venant de l'utilisateur passent TOUJOURS par esc().
 import { icone } from './icones.js';
+import { ajouterSuggestion } from '../domaine/formats.js';
 
 export const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -105,7 +106,8 @@ export function brancherChamps(racine, surChoix = () => {}) {
     const s = e.target.closest('[data-suggestion]');
     if (s) {
       const champ = racine.querySelector(`[name="${s.dataset.suggestion}"]`);
-      champ.value = s.dataset.valeur;
+      // L'intitule d'une intervention cumule les suggestions ; les autres champs sont remplaces.
+      champ.value = s.dataset.suggestion === 'titre' ? ajouterSuggestion(champ.value, s.dataset.valeur) : s.dataset.valeur;
       champ.dispatchEvent(new Event('input', { bubbles: true }));
       return;
     }
@@ -132,8 +134,8 @@ export function marquerErreur(racine, nom, message) {
 
 // --- Dialogues, menus, messages ---------------------------------------------------------
 
-/** Dialogue de confirmation. Rend une promesse : vrai si l'utilisateur confirme. */
-export function confirmer(titre, texte, action, { danger = true } = {}) {
+/** Dialogue de confirmation. Rend une promesse : vrai si confirme, faux si `annuler`, nul si touche a cote. */
+export function confirmer(titre, texte, action, { danger = true, annuler = 'Annuler' } = {}) {
   return new Promise((ok) => {
     const voile = document.createElement('div');
     voile.className = 'voile';
@@ -142,13 +144,13 @@ export function confirmer(titre, texte, action, { danger = true } = {}) {
         <div class="headline-small">${esc(titre)}</div>
         <div class="body-medium discret">${esc(texte)}</div>
         <div class="actions">
-          <button class="btn-texte" data-r="0">Annuler</button>
+          <button class="btn-texte" data-r="0">${esc(annuler)}</button>
           <button class="btn-texte" data-r="1" ${danger ? 'style="color:var(--error)"' : ''}>${esc(action)}</button>
         </div>
       </div>`;
     voile.addEventListener('click', (e) => {
       const b = e.target.closest('[data-r]');
-      if (b || e.target === voile) { voile.remove(); ok(b?.dataset.r === '1'); }
+      if (b || e.target === voile) { voile.remove(); ok(b ? b.dataset.r === '1' : null); }
     });
     document.body.append(voile);
   });

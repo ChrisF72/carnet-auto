@@ -1,7 +1,7 @@
 // Fonctionnement hors ligne : tous les fichiers de l'appli sont gardes dans le telephone.
 // Changer VERSION a chaque publication : l'appli propose alors « Mettre à jour ».
 // Google (connexion, Drive) n'est JAMAIS mis en cache.
-const VERSION = 'carnet-auto-1.1.2';
+const VERSION = 'carnet-auto-1.1.3';
 const FICHIERS = [
   './', 'index.html', 'manifest.webmanifest', 'confidentialite.html', 'css/app.css',
   'polices/sora.ttf', 'polices/inter.ttf',

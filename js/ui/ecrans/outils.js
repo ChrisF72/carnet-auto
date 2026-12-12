@@ -6,7 +6,7 @@ import { NOM_DOSSIER_SAUVEGARDES } from '../../google/drive.js';
 import { nomArchive } from '../../sauvegarde/archive.js';
 import { esc, titreSection, ligneElement, etatVide, interrupteur, confirmer, message, attente } from '../composants.js';
 
-export const VERSION = '1.1';
+export const VERSION = '1.1.3';
 
 /** Squelette commun : barre avec retour et titre, contenu defilant. */
 function ecranSimple(el, titre, corps, action = '', surClic = null) {

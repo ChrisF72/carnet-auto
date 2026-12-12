@@ -10,6 +10,27 @@ export const estVide = (donnees) => !donnees?.vehicules?.length;
 
 export const DELAI_MS = 3 * 60 * 1000;
 
+/**
+ * Saisies de l'appareil envoyees juste avant une recuperation : gardees sur le Drive pour ne rien
+ * perdre, mais jamais proposees a l'ouverture (sinon les deux appareils se les renverraient).
+ */
+export const SUFFIXE_AVANT_RECUPERATION = '-avant-recuperation.zip';
+
+/** Une minute de marge : l'horloge de l'appareil et celle du Drive ne sont jamais tout a fait d'accord. */
+const MARGE_HORLOGE_MS = 60 * 1000;
+
+/**
+ * La sauvegarde du Drive a proposer a l'ouverture : la plus recente, si elle est posterieure a
+ * tout ce que cet appareil a deja envoye, restaure ou ecarte. Nul sinon. (Meme regle qu'Android.)
+ */
+export function sauvegardePlusRecente(liste, vueLe, derniereSauvegarde) {
+  const f = liste.filter((x) => !x.nom.endsWith(SUFFIXE_AVANT_RECUPERATION))
+    .reduce((m, x) => (m == null || (x.creeLe ?? 0) > (m.creeLe ?? 0) ? x : m), null);
+  if (!f) return null;
+  const reference = Math.max(vueLe ?? 0, derniereSauvegarde ?? 0);
+  return reference === 0 || (f.creeLe ?? 0) > reference + MARGE_HORLOGE_MS ? f : null;
+}
+
 export async function empreinte(donnees) {
   const octets = new TextEncoder().encode(JSON.stringify(donnees));
   const h = await crypto.subtle.digest('SHA-256', octets);
@@ -79,6 +100,7 @@ export class Sauvegardeur {
         fichier = await this.drive.envoyer(nomArchive(new Date(this.maintenant())), fabriquerArchive(donnees, photos));
         await this.reglages.modifier('derniereSauvegarde', this.maintenant());
         await this.reglages.modifier('empreinte', e);
+        await this.marquerVue(fichier?.creeLe);
       }
       // Une modification faite pendant l'envoi garde la sauvegarde en attente.
       if (e === await empreinte(await this.depot.toutLire())) await this.reglages.modifier('sauvegardeEnAttente', false);
@@ -112,8 +134,48 @@ export class Sauvegardeur {
 
   /** Telecharge et lit TOUTE l'archive avant de toucher a quoi que ce soit. */
   async restaurer(fichier) {
-    return this.restaurerOctets(await this.drive.telecharger(fichier.id));
+    await this.restaurerOctets(await this.drive.telecharger(fichier.id));
+    await this.marquerVue(fichier.creeLe);
   }
+
+  /** Ne recule jamais : restaurer une ancienne sauvegarde ne fait pas oublier les plus recentes deja vues. */
+  async marquerVue(creeLe) {
+    if (creeLe > ((await this.reglages.lire()).sauvegardeVueLe ?? 0)) await this.reglages.modifier('sauvegardeVueLe', creeLe);
+  }
+
+  /** Vrai si l'appareil contient des saisies qui ne sont dans aucune sauvegarde envoyee. */
+  async saisiesNonSauvegardees() {
+    const donnees = await this.depot.toutLire();
+    return !estVide(donnees) && await empreinte(donnees) !== (await this.reglages.lire()).empreinte;
+  }
+
+  /**
+   * A l'ouverture : la sauvegarde du Drive plus recente que tout ce que connait l'appareil
+   * (y compris un appareil neuf et vide), avec l'indication de saisies locales non envoyees.
+   * Nul si rien de neuf, si le Drive n'est pas joignable ou en cas d'erreur.
+   */
+  async plusRecenteQueLAppareil() {
+    if (!this.session.jetonValide()) return null;
+    const r = await this.reglages.lire();
+    const fichier = sauvegardePlusRecente(await this.lister().catch(() => []), r.sauvegardeVueLe, r.derniereSauvegarde);
+    return fichier && { fichier, saisiesNonSauvegardees: await this.saisiesNonSauvegardees() };
+  }
+
+  /**
+   * Recupere la sauvegarde proposee a l'ouverture. Les saisies de l'appareil absentes du Drive y
+   * sont d'abord envoyees a part : si cet envoi echoue, rien n'est remplace.
+   */
+  async recupererPlusRecente(fichier) {
+    if (await this.saisiesNonSauvegardees()) {
+      const donnees = await this.depot.toutLire();
+      const nom = nomArchive(new Date(this.maintenant())).replace(/\.zip$/, SUFFIXE_AVANT_RECUPERATION);
+      await this.drive.envoyer(nom, fabriquerArchive(donnees, await this.depot.photosPourArchive(donnees.justificatifs)));
+    }
+    await this.restaurer(fichier);
+  }
+
+  /** L'utilisateur a refuse de recuperer `fichier` : ne plus le lui proposer. */
+  ecarter(fichier) { return this.marquerVue(fichier.creeLe); }
 
   /** Restaure une archive (Drive ou fichier du telephone). Refuse une archive illisible ou vide. */
   async restaurerOctets(octets) {
@@ -128,13 +190,6 @@ export class Sauvegardeur {
     await this.reglages.modifier('sauvegardeEnAttente', false);
     await this.reglages.modifier('facturesCopiees', []);
     this.prevenir();
-  }
-
-  /** Telephone vide + connecte + au moins une sauvegarde : la plus recente, sinon nul. */
-  async proposerAuPremierLancement() {
-    if (!this.session.jetonValide()) return null;
-    if ((await this.depot.vehicules()).length > 0) return null;
-    return (await this.lister().catch(() => []))[0] ?? null;
   }
 
   async etat() {

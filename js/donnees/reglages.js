@@ -12,6 +12,7 @@ export const DEFAUTS = {
   empreinte: null, // empreinte des donnees de la derniere sauvegarde envoyee
   echecSauvegarde: null, // raison du dernier echec ; nul quand la derniere tentative a reussi
   echecLe: null,
+  sauvegardeVueLe: null, // date (horloge du Drive) de la sauvegarde la plus recente envoyee, restauree ou ecartee ici
 };
 
 export const THEMES = { SYSTEME: 'Comme le téléphone', CLAIR: 'Clair', SOMBRE: 'Sombre' };

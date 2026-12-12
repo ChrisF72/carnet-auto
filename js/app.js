@@ -230,22 +230,33 @@ async function demarrer() {
   await afficher();
   document.getElementById('demarrage')?.remove();
 
-  // Sauvegarde en attente : on l'envoie (ou on renouvelle la connexion en silence)
-  await etat.sauvegardeur.reprendre(true);
-  addEventListener('online', () => etat.sauvegardeur.reprendre(false));
-
-  // Nouveau telephone : proposer la derniere sauvegarde
-  if (retourGoogle?.ok) {
-    const f = await etat.sauvegardeur.proposerAuPremierLancement();
-    if (f && await confirmer('Restaurer ta sauvegarde ?', `Une sauvegarde du ${new Date(f.creeLe).toLocaleString('fr-FR')} existe sur ton Drive. La récupérer sur ce téléphone ?`, 'Restaurer', { danger: false })) {
+  // Sauvegarde plus recente sur le Drive (faite sur un autre appareil, ou appareil neuf) : la proposer
+  const recente = await etat.sauvegardeur.plusRecenteQueLAppareil().catch(() => null);
+  if (recente) {
+    const { fichier: f, saisiesNonSauvegardees } = recente;
+    const quand = new Date(f.creeLe).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' });
+    const choix = await confirmer('Sauvegarde plus récente',
+      `Une sauvegarde plus récente existe sur ton Google Drive (faite le ${quand}), sans doute depuis un autre appareil. `
+        + 'La récupérer remplace le carnet de cet appareil.'
+        + (saisiesNonSauvegardees ? " Des saisies faites ici ne sont pas encore sur le Drive : elles y seront d'abord envoyées à part, rien ne sera perdu." : '')
+        + " Rien n'est jamais effacé du Drive.",
+      'Récupérer', { danger: false, annuler: 'Ignorer' });
+    if (choix === true) {
       try {
-        await etat.sauvegardeur.restaurer(f);
+        await etat.sauvegardeur.recupererPlusRecente(f);
         await rafraichir();
         aller('#/accueil', { remplacer: true });
-        message('Données restaurées');
+        message(`Sauvegarde du ${quand} récupérée`);
       } catch (e) { message(e.message); }
+    } else if (choix === false) {
+      await etat.sauvegardeur.ecarter(f);
     }
   }
+
+  // Sauvegarde en attente : on l'envoie (ou on renouvelle la connexion en silence).
+  // Apres la question ci-dessus : sinon l'envoi masquerait la sauvegarde faite ailleurs.
+  await etat.sauvegardeur.reprendre(true);
+  addEventListener('online', () => etat.sauvegardeur.reprendre(false));
 
   (await import('./ui/installation.js')).proposerInstallation();
   // Pas de cache hors ligne pendant les essais sur l'ordinateur : chaque modification se voit aussitot.

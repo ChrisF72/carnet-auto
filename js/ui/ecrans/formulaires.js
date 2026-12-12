@@ -9,7 +9,7 @@ import {
 } from '../composants.js';
 import { preparerJustificatif } from '../photos.js';
 
-const SUGGESTIONS_ENTRETIEN = ['Vidange', 'Révision', 'Filtre à air', 'Filtre à habitacle', 'Filtre à carburant', 'Bougies',
+const SUGGESTIONS_ENTRETIEN = ['Vidange', 'Révision', 'Filtre à huile', 'Filtre à air', 'Filtre à habitacle', 'Filtre à carburant', 'Bougies',
   'Courroie de distribution', 'Liquide de frein', 'Climatisation', 'Géométrie / parallélisme'];
 const SUGGESTIONS_REPARATION = ['Plaquettes de frein', 'Disques de frein', 'Pneus', 'Batterie', 'Embrayage', 'Amortisseurs',
   'Échappement', 'Pare-brise', 'Carrosserie', 'Démarreur', 'Alternateur'];
@@ -387,7 +387,7 @@ export function formulaireVehicule(el, id) {
     ${titreSection('Rappel de vidange')}
     <div class="deux">${champ({ nom: 'vidKm', libelle: 'Tous les', type: 'entier', suffixe: 'km', valeur: x.intervalleVidangeKm ?? 15000 })}
       ${champ({ nom: 'vidMois', libelle: 'ou tous les', type: 'entier', suffixe: 'mois', valeur: x.intervalleVidangeMois ?? 12 })}</div>
-    <div class="body-small discret">Mets 0 pour désactiver. Le rappel part de la dernière intervention contenant « vidange ».</div>
+    <div class="body-small discret">Mets 0 pour désactiver. Le rappel part de la dernière intervention contenant « vidange » ou « révision ».</div>
     ${champ({ nom: 'notes', libelle: 'Notes', type: 'zone', valeur: x.notes ?? '' })}`);
   form.querySelector('[data-choix="carburant"]').dataset.basculer = '1';
   surveillerNombres(form, ['kmActuel'], []);
