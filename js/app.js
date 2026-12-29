@@ -3,7 +3,7 @@ import { ouvrirEntrepot } from './donnees/entrepotIndexedDB.js';
 import { Depot } from './donnees/depot.js';
 import { Reglages } from './donnees/reglages.js';
 import { Session } from './google/auth.js';
-import { ClientDrive } from './google/drive.js';
+import { ClientDrive, googleJoignable } from './google/drive.js';
 import { Sauvegardeur } from './sauvegarde/sauvegardeur.js';
 import { lireAncien, sansDoublons } from './sauvegarde/importAncien.js';
 import * as R from './domaine/rappels.js';
@@ -217,6 +217,10 @@ async function demarrer() {
       message("Sans accès au Drive, la sauvegarde ne peut pas fonctionner.");
     }
   }
+
+  // Connexion expiree : la renouveler avant d'afficher quoi que ce soit (aucune saisie en cours).
+  // Pas au retour de Google : un refus ne doit pas relancer un aller-retour.
+  if (!retourGoogle) await etat.sauvegardeur.renouvelerConnexion(googleJoignable).catch(() => {});
 
   // Stockage persistant : Safari n'efface pas les donnees d'une appli installee qui l'a obtenu.
   if (navigator.storage?.persist) {

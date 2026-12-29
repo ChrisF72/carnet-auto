@@ -128,3 +128,12 @@ export class ClientDrive {
     return (await r.json()).user?.emailAddress ?? null;
   }
 }
+
+/** Vrai si Google repond vraiment (`navigator.onLine` reste vrai sur un Wi-Fi sans internet). */
+export async function googleJoignable(http = (u, o) => fetch(u, o), enLigne = navigator.onLine) {
+  if (!enLigne) return false;
+  try {
+    await http('https://www.googleapis.com/generate_204', { mode: 'no-cors', cache: 'no-store', signal: AbortSignal.timeout(3000) });
+    return true;
+  } catch { return false; }
+}

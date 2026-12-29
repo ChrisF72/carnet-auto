@@ -1,8 +1,9 @@
 // Port de sauvegarde/Sauvegardeur.kt + travaux/TravailSauvegarde.kt.
 // - Chaque modification (re)lance un minuteur de 3 minutes : dix saisies = un seul envoi.
 // - Rien n'est jamais efface du Drive.
-// - Jeton expire : la sauvegarde reste « en attente » ; la reconnexion silencieuse (qui quitte
-//   la page un instant) n'est lancee qu'a l'ouverture de l'application, jamais pendant une saisie.
+// - Jeton expire (environ 1 h) : renouvele a chaque ouverture de l'application, sinon une sauvegarde
+//   plus recente faite ailleurs passerait inapercue. La reconnexion silencieuse quitte la page un
+//   instant : jamais pendant une saisie.
 import { fabriquerArchive, lireArchive, nomArchive } from './archive.js';
 
 /** Une sauvegarde sans aucun vehicule ne protege rien : jamais envoyee ni restauree. */
@@ -72,6 +73,17 @@ export class Sauvegardeur {
     } else if (auDemarrage && this.session.silencieusePossible()) {
       this.reconnecter();
     }
+  }
+
+  /**
+   * A l'ouverture : renouvelle le jeton expire, meme si rien n'attend d'etre envoye. `enLigne()`
+   * est verifie avant : hors ligne, partir chez Google afficherait une page d'erreur a la place
+   * du carnet. Rend vrai si la page part chez Google.
+   */
+  async renouvelerConnexion(enLigne) {
+    if (this.session.jetonValide() || !this.session.silencieusePossible() || !await enLigne()) return false;
+    await this.reconnecter();
+    return true;
   }
 
   /** Rend le fichier envoye, ou nul si rien n'avait change (`seulementSiChange`). */
