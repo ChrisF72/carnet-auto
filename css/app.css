@@ -180,6 +180,8 @@ button.carte:active { background: var(--surface-high); }
 .champ.erreur .saisie { border-color: var(--error); }
 .champ .message-erreur { color: var(--error); font: 400 12px/16px 'Inter'; padding-left: 16px; }
 input[type='date'] { -webkit-appearance: none; appearance: none; min-height: 24px; }
+/* Sur ordinateur, le navigateur affiche deja son propre calendrier (cliquable) : pas de deuxieme icone. */
+@media (hover: hover) and (pointer: fine) { .saisie input[type='date'] + svg { display: none; } }
 .puces { display: flex; flex-wrap: wrap; gap: 8px; }
 .puces.defile { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 -16px; padding: 0 16px; }
 .puces.defile::-webkit-scrollbar { display: none; }

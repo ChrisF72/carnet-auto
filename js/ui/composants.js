@@ -80,9 +80,9 @@ export const choix = (nom, libelle, options, choisi) => `
     </div>
   </div>`;
 
-/** Suggestions (AssistChip) qui remplissent un champ. */
+/** Suggestions (AssistChip) qui remplissent un champ. Toutes visibles : une ligne defilante est inutilisable a la souris. */
 export const suggestions = (cible, liste) => liste.length === 0 ? '' : `
-  <div class="puces defile">${liste.map((s) => `<button type="button" class="puce" data-suggestion="${cible}" data-valeur="${esc(s)}">${esc(s)}</button>`).join('')}</div>`;
+  <div class="puces">${liste.map((s) => `<button type="button" class="puce" data-suggestion="${cible}" data-valeur="${esc(s)}">${esc(s)}</button>`).join('')}</div>`;
 
 export const interrupteur = (nom, coche, libelle, aide = '') => `
   <label class="ligne">

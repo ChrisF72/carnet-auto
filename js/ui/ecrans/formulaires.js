@@ -9,12 +9,19 @@ import {
 } from '../composants.js';
 import { preparerJustificatif } from '../photos.js';
 
-const SUGGESTIONS_ENTRETIEN = ['Vidange', 'Révision', 'Filtre à huile', 'Filtre à air', 'Filtre à habitacle', 'Filtre à carburant', 'Bougies',
-  'Courroie de distribution', 'Liquide de frein', 'Climatisation', 'Géométrie / parallélisme'];
-const SUGGESTIONS_REPARATION = ['Plaquettes de frein', 'Disques de frein', 'Pneus', 'Batterie', 'Embrayage', 'Amortisseurs',
-  'Échappement', 'Pare-brise', 'Carrosserie', 'Démarreur', 'Alternateur'];
-const SUGGESTIONS_PIECES = ['Filtre à huile', 'Filtre à air', 'Pneus', 'Plaquettes de frein', 'Disques de frein', 'Batterie',
-  "Balais d'essuie-glace", 'Ampoule', 'Bougies', 'Kit distribution'];
+// Ne jamais ecrire « vidange » ou « revision » pour autre chose que l'huile moteur : ces mots remettent le rappel de vidange a zero.
+export const SUGGESTIONS_ENTRETIEN = ['Vidange', 'Révision', 'Filtre à huile', 'Filtre à air', 'Filtre à habitacle', 'Filtre à carburant', 'Bougies',
+  'Courroie de distribution', 'Liquide de frein', 'Climatisation', 'Géométrie / parallélisme',
+  "Courroie d'accessoires", 'Liquide de refroidissement', 'Huile de boîte', 'Permutation des pneus', 'Essuie-glaces', 'AdBlue'];
+export const SUGGESTIONS_REPARATION = ['Plaquettes de frein', 'Disques de frein', 'Pneus', 'Batterie', 'Embrayage', 'Amortisseurs',
+  'Échappement', 'Pare-brise', 'Carrosserie', 'Démarreur', 'Alternateur',
+  'Étriers de frein', 'Rotules', 'Triangles de suspension', 'Roulement de roue', 'Cardans', 'Direction', 'Radiateur', 'Pompe à eau',
+  'Turbo', 'Injecteurs', 'Vanne EGR', 'Filtre à particules', 'Capteur / sonde', "Fuite d'huile", 'Phares / ampoules',
+  'Rénovation des phares', 'Rétroviseur', 'Lève-vitre', 'Serrure / centralisation'];
+export const SUGGESTIONS_PIECES = ['Filtre à huile', 'Filtre à air', 'Pneus', 'Plaquettes de frein', 'Disques de frein', 'Batterie',
+  "Balais d'essuie-glace", 'Ampoule', 'Bougies', 'Kit distribution',
+  'Filtre à habitacle', 'Filtre à carburant', 'Amortisseurs', 'Embrayage', 'Alternateur', 'Démarreur', "Courroie d'accessoires",
+  'Pompe à eau', 'Rotules', 'Phare', 'Rétroviseur', "Pot d'échappement"];
 const CARBURANTS = ['Essence', 'Diesel', 'Hybride', 'Électrique', 'GPL', 'E85'];
 const CIBLE = { intervention: 'INTERVENTION', piece: 'PIECE', prevision: 'PREVISION', controle: 'CONTROLE', depense: 'DEPENSE' };
 const LISTE = { intervention: 'interventions', piece: 'pieces', prevision: 'previsions', controle: 'controles', depense: 'depenses' };
@@ -137,7 +144,8 @@ const DEFINITIONS = {
     titres: ['Prévoir une intervention', 'Intervention prévue'],
     corps(x) {
       return champ({ nom: 'titre', libelle: 'Intervention *', valeur: x?.titre ?? '' })
-        + suggestions('titre', [...SUGGESTIONS_ENTRETIEN, ...SUGGESTIONS_REPARATION])
+        + '<div class="body-small discret">Entretien</div>' + suggestions('titre', SUGGESTIONS_ENTRETIEN)
+        + '<div class="body-small discret">Réparation</div>' + suggestions('titre', SUGGESTIONS_REPARATION)
         + '<div class="body-small discret">Échéance : une date, un kilométrage, ou les deux (le premier atteint déclenche le rappel).</div>'
         + champ({ nom: 'date', libelle: 'Date prévue', type: 'date', effacable: true, valeur: iso(x?.date) })
         + champ({ nom: 'km', libelle: 'Kilométrage prévu', type: 'entier', suffixe: 'km', valeur: texteKm(x?.km) })
