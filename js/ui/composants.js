@@ -90,6 +90,10 @@ export const interrupteur = (nom, coche, libelle, aide = '') => `
     <span class="interrupteur"><input type="checkbox" name="${nom}" ${coche ? 'checked' : ''}><span></span></span>
   </label>`;
 
+/** Suggestions rangees par famille, comme dans les menus des garages. */
+export const suggestionsFamilles = (cible, familles) => `<div class="familles">${familles.map((f) => `
+  <div class="famille"><div class="libelle-famille">${esc(f.titre)}</div>${suggestions(cible, f.prestations)}</div>`).join('')}</div>`;
+
 /** Branche les puces de choix et les suggestions d'un formulaire. */
 export function brancherChamps(racine, surChoix = () => {}) {
   racine.addEventListener('click', (e) => {

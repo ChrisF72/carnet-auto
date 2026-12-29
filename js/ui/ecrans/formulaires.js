@@ -5,23 +5,11 @@ import * as F from '../../domaine/formats.js';
 import { aujourdhui, ajouterAns, ajouterMois, jourDepuisISO, versISO } from '../../domaine/dates.js';
 import { TypeIntervention, Priorite, ResultatControle, CategorieDepense } from '../../domaine/modele.js';
 import {
-  esc, champ, choix, suggestions, interrupteur, titreSection, brancherChamps, valeurChoix, marquerErreur, confirmer, message,
+  esc, champ, choix, suggestions, suggestionsFamilles, interrupteur, titreSection, brancherChamps, valeurChoix, marquerErreur, confirmer, message,
 } from '../composants.js';
 import { preparerJustificatif } from '../photos.js';
+import { familles, famillesPieces } from '../../domaine/prestations.js';
 
-// Ne jamais ecrire « vidange » ou « revision » pour autre chose que l'huile moteur : ces mots remettent le rappel de vidange a zero.
-export const SUGGESTIONS_ENTRETIEN = ['Vidange', 'Révision', 'Filtre à huile', 'Filtre à air', 'Filtre à habitacle', 'Filtre à carburant', 'Bougies',
-  'Courroie de distribution', 'Liquide de frein', 'Climatisation', 'Géométrie / parallélisme',
-  "Courroie d'accessoires", 'Liquide de refroidissement', 'Huile de boîte', 'Permutation des pneus', 'Essuie-glaces', 'AdBlue'];
-export const SUGGESTIONS_REPARATION = ['Plaquettes de frein', 'Disques de frein', 'Pneus', 'Batterie', 'Embrayage', 'Amortisseurs',
-  'Échappement', 'Pare-brise', 'Carrosserie', 'Démarreur', 'Alternateur',
-  'Étriers de frein', 'Rotules', 'Triangles de suspension', 'Roulement de roue', 'Cardans', 'Direction', 'Radiateur', 'Pompe à eau',
-  'Turbo', 'Injecteurs', 'Vanne EGR', 'Filtre à particules', 'Capteur / sonde', "Fuite d'huile", 'Phares / ampoules',
-  'Rénovation des phares', 'Rétroviseur', 'Lève-vitre', 'Serrure / centralisation'];
-export const SUGGESTIONS_PIECES = ['Filtre à huile', 'Filtre à air', 'Pneus', 'Plaquettes de frein', 'Disques de frein', 'Batterie',
-  "Balais d'essuie-glace", 'Ampoule', 'Bougies', 'Kit distribution',
-  'Filtre à habitacle', 'Filtre à carburant', 'Amortisseurs', 'Embrayage', 'Alternateur', 'Démarreur', "Courroie d'accessoires",
-  'Pompe à eau', 'Rotules', 'Phare', 'Rétroviseur', "Pot d'échappement"];
 const CARBURANTS = ['Essence', 'Diesel', 'Hybride', 'Électrique', 'GPL', 'E85'];
 const CIBLE = { intervention: 'INTERVENTION', piece: 'PIECE', prevision: 'PREVISION', controle: 'CONTROLE', depense: 'DEPENSE' };
 const LISTE = { intervention: 'interventions', piece: 'pieces', prevision: 'previsions', controle: 'controles', depense: 'depenses' };
@@ -80,7 +68,7 @@ const DEFINITIONS = {
       const garages = [...new Set([...d.interventions.map((i) => i.garage), ...d.controles.map((c) => c.centre)].filter(Boolean))].slice(0, 8);
       return choix('type', 'Type', enum2(TypeIntervention), type)
         + champ({ nom: 'titre', libelle: 'Intervention *', valeur: x?.titre ?? '' })
-        + `<div id="sugg-titre">${suggestions('titre', type === 'ENTRETIEN' ? SUGGESTIONS_ENTRETIEN : SUGGESTIONS_REPARATION)}</div>`
+        + `<div id="sugg-titre">${suggestionsFamilles('titre', familles(type))}</div>`
         + champ({ nom: 'date', libelle: 'Date', type: 'date', valeur: iso(x?.date ?? aujourdhui()) })
         + champ({ nom: 'km', libelle: 'Kilométrage', type: 'entier', suffixe: 'km', valeur: texteKm(x ? x.km : (d.vehicule.kmActuel || null)) })
         + champ({ nom: 'garage', libelle: 'Garage / réalisé par', valeur: x?.garage ?? '' })
@@ -91,7 +79,7 @@ const DEFINITIONS = {
     brancher(form) {
       form.addEventListener('click', (e) => {
         const p = e.target.closest('[data-choix="type"] .puce');
-        if (p) form.querySelector('#sugg-titre').innerHTML = suggestions('titre', p.dataset.valeur === 'ENTRETIEN' ? SUGGESTIONS_ENTRETIEN : SUGGESTIONS_REPARATION);
+        if (p) form.querySelector('#sugg-titre').innerHTML = suggestionsFamilles('titre', familles(p.dataset.valeur));
       });
     },
     entiers: ['km'], decimaux: ['cout'],
@@ -110,7 +98,7 @@ const DEFINITIONS = {
     titres: ['Nouvelle pièce', 'Pièce remplacée'],
     corps(x, d) {
       return champ({ nom: 'nom', libelle: 'Pièce *', valeur: x?.nom ?? '' })
-        + suggestions('nom', SUGGESTIONS_PIECES)
+        + suggestionsFamilles('nom', famillesPieces())
         + champ({ nom: 'date', libelle: 'Date du remplacement', type: 'date', valeur: iso(x?.date ?? aujourdhui()) })
         + `<div class="deux">${champ({ nom: 'reference', libelle: 'Référence', majuscules: true, valeur: x?.reference ?? '' })}${champ({ nom: 'marque', libelle: 'Marque', valeur: x?.marque ?? '' })}</div>`
         + champ({ nom: 'km', libelle: 'Kilométrage', type: 'entier', suffixe: 'km', valeur: texteKm(x ? x.km : (d.vehicule.kmActuel || null)) })
@@ -144,8 +132,7 @@ const DEFINITIONS = {
     titres: ['Prévoir une intervention', 'Intervention prévue'],
     corps(x) {
       return champ({ nom: 'titre', libelle: 'Intervention *', valeur: x?.titre ?? '' })
-        + '<div class="body-small discret">Entretien</div>' + suggestions('titre', SUGGESTIONS_ENTRETIEN)
-        + '<div class="body-small discret">Réparation</div>' + suggestions('titre', SUGGESTIONS_REPARATION)
+        + suggestionsFamilles('titre', familles())
         + '<div class="body-small discret">Échéance : une date, un kilométrage, ou les deux (le premier atteint déclenche le rappel).</div>'
         + champ({ nom: 'date', libelle: 'Date prévue', type: 'date', effacable: true, valeur: iso(x?.date) })
         + champ({ nom: 'km', libelle: 'Kilométrage prévu', type: 'entier', suffixe: 'km', valeur: texteKm(x?.km) })

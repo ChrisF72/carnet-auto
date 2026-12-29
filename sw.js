@@ -1,12 +1,12 @@
 // Fonctionnement hors ligne : tous les fichiers de l'appli sont gardes dans le telephone.
 // Changer VERSION a chaque publication : l'appli propose alors « Mettre à jour ».
 // Google (connexion, Drive) n'est JAMAIS mis en cache.
-const VERSION = 'carnet-auto-1.1.5';
+const VERSION = 'carnet-auto-1.1.6';
 const FICHIERS = [
   './', 'index.html', 'manifest.webmanifest', 'confidentialite.html', 'css/app.css',
   'polices/sora.ttf', 'polices/inter.ttf',
   'icones/icone-192.png', 'icones/icone-512.png', 'icones/apple-touch-icon.png', 'icones/favicon-32.png',
-  'js/app.js', 'js/domaine/dates.js', 'js/domaine/formats.js', 'js/domaine/modele.js', 'js/domaine/rappels.js',
+  'js/app.js', 'js/domaine/dates.js', 'js/domaine/formats.js', 'js/domaine/modele.js', 'js/domaine/prestations.js', 'js/domaine/rappels.js',
   'js/domaine/statistiques.js', 'js/donnees/depot.js', 'js/donnees/entrepot.js', 'js/donnees/entrepotIndexedDB.js',
   'js/donnees/reglages.js', 'js/google/auth.js', 'js/google/config.js', 'js/google/drive.js',
   'js/sauvegarde/archive.js', 'js/sauvegarde/importAncien.js', 'js/sauvegarde/sauvegardeur.js', 'js/sauvegarde/zip.js',
